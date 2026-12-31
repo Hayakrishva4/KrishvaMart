@@ -1,6 +1,6 @@
 # KrishvaMart
 Multi-seller e-commerce marketplace web application built with Java Servlets, JDBC, and Apache Tomcat.
-> Duration: Jul 27 - Oct 10, 2026 ; Builder: solo
+> Duration: Jul 27 - Oct 10, 2026 ; Builder: 4
 ## Problem statement
 > Sellers list products. Buyers browse, search, add to cart, and purchase. An admin manages users, orders, and listings. Checkout uses a payment confirmation step. An AI chatbot answers FAQ-style questions about products, orders, shipping, and returns.
 ## Feature status

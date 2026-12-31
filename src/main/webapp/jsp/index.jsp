@@ -18,7 +18,8 @@
     .stat-label{font-size:.85rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
     .about-section{display:grid;grid-template-columns:1fr 2fr;gap:3rem;align-items:center}
     .about-brand{display:flex;flex-direction:column;gap:1rem;padding-right:2rem;border-right:1px solid var(--border)}
-    .about-brand svg{width:64px;height:64px;fill:var(--primary);filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))}
+    .about-brand svg{width:68px;height:68px;fill:var(--primary);filter:drop-shadow(0 2px 4px rgba(0,0,0,.12));transition:transform .25s ease}
+    .about-brand svg:hover{transform:scale(1.06)}
     .about-brand .slogan{font-family:var(--font-mono);font-size:1rem;font-weight:600;color:var(--primary);margin:0}
     .about-text h3{font-size:1.5rem;margin:0 0 1rem;color:var(--text)}
     .about-text p{color:var(--muted);font-size:.95rem;line-height:1.6;margin:0}
@@ -59,7 +60,11 @@
     </div>
     <div class="about-section">
         <div class="about-brand">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 15 H32 V85 H20 Z"/><path d="M36 15 H39 V85 H36 Z"/><polygon points="39,52 68,15 86,15 48,58"/><polygon points="42,50 86,85 68,85 39,55"/></svg>
+            <!-- Stylized two-piece geometric "K" logo matching KrishvaMart branding -->
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="KrishvaMart Logo">
+                <path d="M22 16.5 H31.5 V42 L67.5 16.5 H82.5 L22 60.5 Z" />
+                <path d="M22 69.5 L50 49 L83.5 81 H71 L50 60.5 L22 81 Z" />
+            </svg>
             <h4 class="slogan">"Your Quality is our First Priority"</h4>
         </div>
         <div class="about-text">

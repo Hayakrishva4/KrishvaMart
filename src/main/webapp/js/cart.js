@@ -31,20 +31,27 @@ function injectExitModal() {
     document.body.insertAdjacentHTML("beforeend", modalHtml);
 }
 function setupNavigationInterceptor() {
-  injectExitModal();
+    injectExitModal();
     document.addEventListener("click", (e) => {
-     if (!buyNowId || isOrderPlaced) return;
+        if (!buyNowId || isOrderPlaced) return;
         const anchor = e.target.closest("a");
-     if (!anchor) return;
+        if (!anchor) return;
         const targetHref = anchor.getAttribute("href");
-     if (!targetHref || targetHref.startsWith("#") || targetHref.startsWith("javascript:")) return;
+        if (!targetHref || targetHref.startsWith("#")) return;
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(targetHref, window.location.href);
+        } catch {
+            return;
+        }
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") return;
         e.preventDefault();
-      showExitModal(targetHref);
+        showExitModal(parsedUrl.href);
     });
-  window.addEventListener("beforeunload", (e) => {
-    if (buyNowId && !isOrderPlaced && window.directCheckoutItem) {
-      e.preventDefault();
-      e.returnValue = "";
+    window.addEventListener("beforeunload", (e) => {
+        if (buyNowId && !isOrderPlaced && window.directCheckoutItem) {
+            e.preventDefault();
+            e.returnValue = "";
         }
     });
 }

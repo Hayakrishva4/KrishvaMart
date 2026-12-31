@@ -5,6 +5,9 @@
 </c:if>
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 <style>
+    body{
+        background: #f8fafc url('${pageContext.request.contextPath}/images/auth-bg.jpg') center/cover no-repeat fixed !important;
+    }
     .login-page {
         min-height: calc(100vh - 90px);
         display: flex;
@@ -218,7 +221,7 @@
                         </g>
                     </svg>
                 </div>
-                <h2 class="brand-title">Welcome</h2>
+                <h2 class="brand-title">Welcome to KrishvaMart</h2>
                 <p class="brand-text">Sign in to manage your Orders, Cart, and Dashboard seamlessly.</p>
             </div>
         </section>
@@ -226,7 +229,7 @@
             <div class="form-heading">
                 <div class="eyebrow">Secure Access</div>
                 <h1>Login to Account</h1>
-                <p>Enter your credentials to Browse shopping!</p>
+                <p>Enter your credentials to browse shopping!</p>
             </div>
             <form id="loginForm">
                 <label for="email">Email Address</label>

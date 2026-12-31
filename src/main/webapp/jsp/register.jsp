@@ -5,6 +5,9 @@
 </c:if>
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 <style>
+      body{
+        background: #f8fafc url('${pageContext.request.contextPath}/images/auth-bg.jpg') center/cover no-repeat fixed !important;
+    }
     .register-page {
         min-height: calc(100vh - 90px);
         display: flex;

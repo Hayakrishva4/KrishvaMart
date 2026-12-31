@@ -1,6 +1,6 @@
-# Contributing to KrishvaMart
+# Contributing to EMart
 
-Thank you for contributing to **KrishvaMart**, a multi-seller e-commerce marketplace built on Java 17, Java Servlets 4.0, JDBC, HikariCP, and H2 according to the Anna University R2025 Semester 3 Capstone Specification.
+Thank you for contributing to **EMart**, a multi-seller e-commerce marketplace built on Java 17, Java Servlets 4.0, JDBC, HikariCP, and H2 according to the Anna University R2025 Semester 3 Capstone Specification.
 
 To maintain production engineering hygiene and ensure a smooth review process, all contributors must follow the setup guide, coding conventions, and pull request workflow outlined below.
 

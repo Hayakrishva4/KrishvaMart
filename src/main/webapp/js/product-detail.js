@@ -1,32 +1,37 @@
-document.addEventListener("DOMContentLoaded", ()=>{
-    const params=new URLSearchParams(window.location.search);
-    const productId=params.get("id");
-    const detailContainer=document.getElementById("productDetail");
-    const reviewList=document.getElementById("reviewList");
-    const reviewForm=document.getElementById("reviewForm");
-    const reviewError=document.getElementById("reviewError");
-    const ratingSummary=document.getElementById("ratingSummary");
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+    const detailContainer = document.getElementById("productDetail");
+    const reviewList = document.getElementById("reviewList");
+    const reviewForm = document.getElementById("reviewForm");
+    const reviewError = document.getElementById("reviewError");
+    const ratingSummary = document.getElementById("ratingSummary");
     if (!productId) {
-        if (detailContainer) detailContainer.innerHTML='<p class="error-text">No product ID specified.</p>';
+        if (detailContainer) detailContainer.innerHTML = '<p class="error-text">No product ID specified.</p>';
         return;
     }
-    fetch("/api/v1/products/" +productId)
-        .then(res=> (!res.ok && res.status !== 404) ? fetch("/api/v1/products?id=" + productId).then(r => r.json()) : res.json())
-        .then(res=> {
+    fetch("/api/v1/products/" + productId)
+        .then(res => (!res.ok && res.status !== 404) ? fetch("/api/v1/products?id=" + productId).then(r => r.json()) : res.json())
+        .then(res => {
             if (!res.success || !res.data) throw new Error(res.error?.message || "Product not found");
             renderProduct(res.data);
             window.RecentlyViewed?.push(res.data);
             window.RecentlyViewed?.render("recentlyViewedContainer", productId);
         })
-        .catch(err=> {
-            if (detailContainer) detailContainer.innerHTML = `<p class="error-text">${err.message || "Failed to load product details."}</p>`;
+        .catch(err => {
+            if (detailContainer) {
+                const errorEl = document.createElement("p");
+                errorEl.className = "error-text";
+                errorEl.textContent = err.message || "Failed to load product details.";
+                detailContainer.replaceChildren(errorEl);
+            }
         });
     fetchReviews(productId);
-    function renderProduct(p){
+    function renderProduct(p) {
         if (!detailContainer) return;
-        const inStock=p.stockQty > 0;
-        const stockBadge=inStock 
-            ? `<span class="badge in-stock">In Stock (${p.stockQty} available)</span>` 
+        const inStock = p.stockQty > 0;
+        const stockBadge = inStock
+            ? `<span class="badge in-stock">In Stock (${p.stockQty} available)</span>`
             : '<span class="badge out-of-stock">Out of Stock</span>';
         detailContainer.innerHTML = `
             <div class="product-card-detail">
@@ -47,60 +52,60 @@ document.addEventListener("DOMContentLoaded", ()=>{
                     <p id="cartFeedback" class="feedback-msg"></p>
                 </div>
             </div>`;
-        document.getElementById("addToCartBtn")?.addEventListener("click", ()=> {
+        document.getElementById("addToCartBtn")?.addEventListener("click", () => {
             addToCart(p.id, parseInt(document.getElementById("quantityInput")?.value, 10) || 1);
         });
 
-        document.getElementById("wishlistBtn")?.addEventListener("click", ()=> addToWishlist(p.id));
+        document.getElementById("wishlistBtn")?.addEventListener("click", () => addToWishlist(p.id));
     }
     async function addToCart(prodId, quantity) {
-        const feedback=document.getElementById("cartFeedback");
-        if (feedback) feedback.textContent="Adding to cart...";
+        const feedback = document.getElementById("cartFeedback");
+        if (feedback) feedback.textContent = "Adding to cart...";
         try {
-            const res=await fetch("/api/v1/cart", {
-                method:"POST",
-                headers:{ "Content-Type": "application/json" },
-                body:JSON.stringify({ productId: prodId, quantity })
+            const res = await fetch("/api/v1/cart", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId: prodId, quantity })
             });
-            const data=await res.json();
-            if (feedback) feedback.textContent=data.success ? "Added to cart!" : (data.error?.message || "Failed to add.");
+            const data = await res.json();
+            if (feedback) feedback.textContent = data.success ? "Added to cart!" : (data.error?.message || "Failed to add.");
         } catch {
-            if (feedback) feedback.textContent="Please log in to add items.";
+            if (feedback) feedback.textContent = "Please log in to add items.";
         }
     }
     async function addToWishlist(prodId) {
-        const feedback=document.getElementById("cartFeedback");
-        if (feedback) feedback.textContent="Saving to wishlist...";
+        const feedback = document.getElementById("cartFeedback");
+        if (feedback) feedback.textContent = "Saving to wishlist...";
         try {
             await window.api.post("/wishlist", { productId: prodId });
-            if (feedback) feedback.textContent="Saved to Wishlist! \u2764";
+            if (feedback) feedback.textContent = "Saved to Wishlist! \u2764";
             document.getElementById("wishlistBtn")?.classList.add("wishlist-active");
         } catch (err) {
-            if (feedback) feedback.textContent=err.message || "Login required to use wishlist.";
+            if (feedback) feedback.textContent = err.message || "Login required to use wishlist.";
         }
     }
     function fetchReviews(pId) {
         if (!reviewList) return;
-        fetch("/api/v1/reviews/product/" +pId)
+        fetch("/api/v1/reviews/product/" + pId)
             .then(res => res.json())
             .then(res => renderReviews(res.success && res.data?.reviews ? res.data.reviews : [], pId))
             .catch(() => renderReviews([], pId));
     }
     function renderReviews(reviews, pId) {
         if (!reviewList) return;
-        const numId=parseInt(pId, 10) || 1;
+        const numId = parseInt(pId, 10) || 1;
         const baseRating = 4.1 + (((numId * 7) % 9) / 10);
         const baseCount = 12 + ((numId * 13) % 37);
         const totalCount = baseCount + reviews.length;
         const totalSum = (baseRating * baseCount) + reviews.reduce((sum, r) => sum + r.rating, 0);
         const finalRating = reviews.length ? totalSum / totalCount : baseRating;
-        const stars="\u2605".repeat(Math.round(finalRating)) + "\u2606".repeat(5 - Math.round(finalRating));
+        const stars = "\u2605".repeat(Math.round(finalRating)) + "\u2606".repeat(5 - Math.round(finalRating));
         if (ratingSummary) {
-            ratingSummary.innerHTML=`<strong>Average Rating: <span class="stars" style="color:#f59e0b;">${stars}</span> (${finalRating.toFixed(1)} / 5.0)</strong> \u2014 ${totalCount} review(s)`;
+            ratingSummary.innerHTML = `<strong>Average Rating: <span class="stars" style="color:#f59e0b;">${stars}</span> (${finalRating.toFixed(1)} / 5.0)</strong> \u2014 ${totalCount} review(s)`;
         }
-        let out='<p class="muted-text">Showing Verified Community Rating.</p>';
+        let out = '<p class="muted-text">Showing Verified Community Rating.</p>';
         if (reviews.length) {
-            out+=reviews.map(r=> `
+            out += reviews.map(r => `
                 <div class="review-item" style="border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1rem;">
                     <div class="review-header" style="margin-bottom:0.5rem;">
                         <span class="stars" style="color:#f59e0b;">${"\u2605".repeat(r.rating)}${"\u2606".repeat(5 - r.rating)}</span>
@@ -109,43 +114,43 @@ document.addEventListener("DOMContentLoaded", ()=>{
                     <p style="margin:0;color:var(--text);">${escapeHtml(r.comment || "")}</p>
                 </div>`).join("");
         }
-        reviewList.innerHTML=out;
+        reviewList.innerHTML = out;
     }
     if (reviewForm) {
         reviewForm.classList.remove("hidden");
         reviewForm.addEventListener("submit", async e => {
             e.preventDefault();
-            if (reviewError) reviewError.textContent="Submitting...";
+            if (reviewError) reviewError.textContent = "Submitting...";
             try {
-                const res=await fetch("/api/v1/reviews",{
-                    method:"POST",
-                    headers:{ "Content-Type": "application/json" },
-                    body:JSON.stringify({
-                        productId:parseInt(productId, 10),
-                        orderId:parseInt(document.getElementById("orderIdForReview")?.value, 10),
-                        rating:parseInt(document.getElementById("rating")?.value, 10),
-                        comment:document.getElementById("comment")?.value.trim() || ""
+                const res = await fetch("/api/v1/reviews", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        productId: parseInt(productId, 10),
+                        orderId: parseInt(document.getElementById("orderIdForReview")?.value, 10),
+                        rating: parseInt(document.getElementById("rating")?.value, 10),
+                        comment: document.getElementById("comment")?.value.trim() || ""
                     })
                 });
-                const data=await res.json();
+                const data = await res.json();
                 if (!data.success) throw new Error(data.error?.message || "Failed to submit.");
                 reviewForm.reset();
                 if (reviewError) {
-                    reviewError.style.color="var(--primary)";
-                    reviewError.textContent="Review submitted!";
+                    reviewError.style.color = "var(--primary)";
+                    reviewError.textContent = "Review submitted!";
                 }
                 fetchReviews(productId);
             } catch (err) {
                 if (reviewError) {
-                    reviewError.style.color="var(--error)";
-                    reviewError.textContent=err.message || "Login required or invalid order ID.";
+                    reviewError.style.color = "var(--error)";
+                    reviewError.textContent = err.message || "Login required or invalid order ID.";
                 }
             }
         });
     }
     function escapeHtml(text) {
         if (!text) return "";
-        const map={ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
-        return String(text).replace(/[&<>"']/g, m=> map[m]);
+        const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
     }
 });

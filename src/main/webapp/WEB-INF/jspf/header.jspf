@@ -7,34 +7,43 @@
     <title>KrishvaMart</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <script>
-        if (localStorage.getItem("krishvamart-theme") === "dark") {
+        if (localStorage.getItem("krishvamart-theme") === "dark" || localStorage.getItem("emart-theme") === "dark") {
             document.documentElement.setAttribute("data-theme", "dark");
         }
     </script>
     <script src="${pageContext.request.contextPath}/js/floating-dots.js" defer></script>
 </head>
 <body>
-    <div id="introOverlay" class="intro-overlay">
+<div id="introOverlay" class="intro-overlay">
+        <div class="intro-grid"></div>
+        <div class="intro-orb orb-1"></div>
+        <div class="intro-orb orb-2"></div>
         <div class="intro-stage">
-            <div class="intro-logo-container">
-                <svg viewBox="0 0 100 100" class="intro-k-svg" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20 15 H32 V85 H20 Z" />
-                    <path d="M36 15 H39 V85 H36 Z" />
-                    <polygon points="39,52 68,15 86,15 48,58" />
-                    <polygon points="42,50 86,85 68,85 39,55" />
+            <div class="intro-logo-wrap">
+                <div class="intro-ring"></div>
+                <!-- Stylized two-piece geometric "K" logo -->
+                <svg viewBox="0 0 100 100" class="intro-k-svg" xmlns="http://www.w3.org/2000/svg" aria-label="KrishvaMart Logo">
+                    <defs>
+                        <linearGradient id="kLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="60%" stop-color="#d7f3e3" />
+                            <stop offset="100%" stop-color="#7ddba6" />
+                        </linearGradient>
+                    </defs>
+                    <path class="k-piece k-upper" fill="url(#kLogoGrad)" d="M18 16 H29 V44 L70 16 H87 L18 64 Z" />
+                    <path class="k-piece k-lower" fill="url(#kLogoGrad)" d="M18 74 L53 50 L88 86 H74 L53 62 L18 86 Z" />
                 </svg>
-                <div class="intro-brand-text">KRISHVAMART</div>
             </div>
+            <div class="intro-brand-text">KRISHVAMART</div>
+            <div class="intro-divider"></div>
             <div class="slogan-type">Your Quality is our First Priority</div>
         </div>
     </div>
-
     <script>
         if (sessionStorage.getItem("krishvamart_intro_viewed") === "true") {
             document.getElementById("introOverlay").style.display = "none";
         }
     </script>
-
     <header class="site-header">
         <a class="brand" href="${pageContext.request.contextPath}/jsp/index.jsp">KrishvaMart</a>
         
